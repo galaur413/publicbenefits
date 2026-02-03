@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Assessment Results{% endblock %}
+
+{% block content %}
+<div class="results-header">
+    <h2>Eligibility Assessment Results</h2>
+    <p class="profile-summary">
+        Age {{ profile.age }}, Household size {{ profile.household_size }},
+        {{ profile.state }}, ${{ "%.0f"|format(profile.monthly_income) }}/mo,
+        {{ profile.employment_status }}, {{ profile.citizenship_status }}
+    </p>
+    <a href="/" class="back-link">New Assessment</a>
+</div>
+
+<div class="results-grid">
+    {% for rec in result.recommendations %}
+    <div class="program-card status-{{ rec.eligibility_status.value | lower | replace(' ', '-') }}">
+        <div class="card-header">
+            <h3>{{ rec.program }}</h3>
+            <span class="status-badge">{{ rec.eligibility_status.value }}</span>
+        </div>
+
+        <div class="confidence-bar">
+            <div class="confidence-fill" style="width: {{ (rec.confidence * 100) | int }}%"></div>
+            <span class="confidence-label">Confidence: {{ "%.0f"|format(rec.confidence * 100) }}%</span>
+        </div>
+
+        {% if rec.reasoning %}
+        <div class="reasoning">
+            <h4>Reasoning</h4>
+            <ul>
+                {% for claim in rec.reasoning %}
+                <li>
+                    {{ claim.claim }}
+                    <span class="citation" title="{{ claim.source_reference }}">[{{ claim.source_chunk_id }}]</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if rec.missing_information %}
+        <div class="missing-info">
+            <h4>Missing Information</h4>
+            <ul>
+                {% for item in rec.missing_information %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if rec.disqualifying_factors %}
+        <div class="disqualifying">
+            <h4>Disqualifying Factors</h4>
+            <ul>
+                {% for factor in rec.disqualifying_factors %}
+                <li>{{ factor }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <p class="notes">{{ rec.notes }}</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if result.telemetry %}
+<details class="telemetry">
+    <summary>Telemetry</summary>
+    <pre>{{ result.telemetry.model_dump_json(indent=2) }}</pre>
+</details>
+{% endif %}
+{% endblock %}

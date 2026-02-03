@@ -1,0 +1,1252 @@
+[
+  {
+    "case_id": "snap_eligible_basic_001",
+    "description": "Single adult, low income, CA resident, US citizen - clearly SNAP eligible",
+    "profile": {
+      "age": 35,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 1200,
+      "employment_status": "part_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.7 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.7 },
+      "WIC": { "status": "Unknown" },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["basic", "snap", "clear-eligible"]
+  },
+  {
+    "case_id": "clear_eligible_002",
+    "description": "Single mother with 2 young children, very low income, unemployed",
+    "profile": {
+      "age": 28,
+      "household_size": 3,
+      "state": "CA",
+      "monthly_income": 800,
+      "employment_status": "unemployed",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [2, 4],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.85 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.85 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.8 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.7 }
+    },
+    "tags": ["clear-eligible", "snap", "medicaid", "wic", "liheap", "children"]
+  },
+  {
+    "case_id": "clear_eligible_003",
+    "description": "Elderly disabled veteran, zero income, lives alone",
+    "profile": {
+      "age": 72,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 0,
+      "employment_status": "unemployed",
+      "citizenship_status": "us_citizen",
+      "disabilities": ["mobility"],
+      "veteran_status": true,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": "Veteran with service-connected disability. No current income sources reported."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.9 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.9 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.8 }
+    },
+    "tags": ["clear-eligible", "veteran", "disabled", "elderly"]
+  },
+  {
+    "case_id": "clear_eligible_004",
+    "description": "Pregnant woman, household of 2, low income, permanent resident",
+    "profile": {
+      "age": 24,
+      "household_size": 2,
+      "state": "CA",
+      "monthly_income": 1500,
+      "employment_status": "part_time",
+      "citizenship_status": "permanent_resident",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": true,
+      "breastfeeding": false,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.8 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.85 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.8 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.7 }
+    },
+    "tags": ["clear-eligible", "pregnant", "wic", "permanent-resident"]
+  },
+  {
+    "case_id": "clear_eligible_005",
+    "description": "Family of 4 with infant, very low income, breastfeeding mother",
+    "profile": {
+      "age": 30,
+      "household_size": 4,
+      "state": "CA",
+      "monthly_income": 2000,
+      "employment_status": "unemployed",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": true,
+      "children_ages": [0, 6],
+      "case_notes": "Recently lost job. Infant born 3 months ago."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.85 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.85 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.85 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.7 }
+    },
+    "tags": ["clear-eligible", "breastfeeding", "wic", "children"]
+  },
+  {
+    "case_id": "clear_eligible_006",
+    "description": "Single adult with disability, SSI recipient, no other income",
+    "profile": {
+      "age": 45,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 943,
+      "employment_status": "unemployed",
+      "citizenship_status": "us_citizen",
+      "disabilities": ["mental_health"],
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": "Receives SSI. Has diagnosed bipolar disorder."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.85 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.9 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.7 }
+    },
+    "tags": ["clear-eligible", "disabled", "ssi"]
+  },
+  {
+    "case_id": "clear_eligible_007",
+    "description": "Young single parent with toddler, minimum wage part-time",
+    "profile": {
+      "age": 21,
+      "household_size": 2,
+      "state": "CA",
+      "monthly_income": 1100,
+      "employment_status": "part_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [3],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.8 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.8 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.75 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.7 }
+    },
+    "tags": ["clear-eligible", "young-parent", "children"]
+  },
+  {
+    "case_id": "clear_eligible_008",
+    "description": "Qualified alien family of 5, very low income, multiple young children",
+    "profile": {
+      "age": 33,
+      "household_size": 5,
+      "state": "CA",
+      "monthly_income": 1800,
+      "employment_status": "part_time",
+      "citizenship_status": "qualified_alien",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [1, 3, 7],
+      "case_notes": "Refugee family, arrived 2 years ago."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.75 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.8 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.75 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.7 }
+    },
+    "tags": ["clear-eligible", "qualified-alien", "refugee", "children"]
+  },
+  {
+    "case_id": "clear_eligible_009",
+    "description": "Elderly couple, low fixed income, one spouse disabled",
+    "profile": {
+      "age": 68,
+      "household_size": 2,
+      "state": "CA",
+      "monthly_income": 1600,
+      "employment_status": "retired",
+      "citizenship_status": "us_citizen",
+      "disabilities": ["vision"],
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": "Social security income only. Spouse has significant vision impairment."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.8 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.8 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.7 }
+    },
+    "tags": ["clear-eligible", "elderly", "disabled"]
+  },
+  {
+    "case_id": "clear_ineligible_010",
+    "description": "High-income single professional, well above all thresholds",
+    "profile": {
+      "age": 40,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 9500,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible", "min_confidence": 0.85 },
+      "Medicaid": { "status": "Ineligible", "min_confidence": 0.8 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible", "min_confidence": 0.8 }
+    },
+    "tags": ["clear-ineligible", "high-income"]
+  },
+  {
+    "case_id": "clear_ineligible_011",
+    "description": "Dual-income couple, no children, very high household income",
+    "profile": {
+      "age": 34,
+      "household_size": 2,
+      "state": "CA",
+      "monthly_income": 14000,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible", "min_confidence": 0.9 },
+      "Medicaid": { "status": "Ineligible", "min_confidence": 0.85 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible", "min_confidence": 0.85 }
+    },
+    "tags": ["clear-ineligible", "high-income", "dual-income"]
+  },
+  {
+    "case_id": "clear_ineligible_012",
+    "description": "High-income family of 4, both parents employed",
+    "profile": {
+      "age": 38,
+      "household_size": 4,
+      "state": "CA",
+      "monthly_income": 15000,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [8, 12],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible", "min_confidence": 0.9 },
+      "Medicaid": { "status": "Ineligible", "min_confidence": 0.8 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible", "min_confidence": 0.85 }
+    },
+    "tags": ["clear-ineligible", "high-income", "family"]
+  },
+  {
+    "case_id": "clear_ineligible_013",
+    "description": "Single high earner, no dependents, healthy",
+    "profile": {
+      "age": 29,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 7500,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible", "min_confidence": 0.85 },
+      "Medicaid": { "status": "Ineligible", "min_confidence": 0.8 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible", "min_confidence": 0.8 }
+    },
+    "tags": ["clear-ineligible", "high-income"]
+  },
+  {
+    "case_id": "clear_ineligible_014",
+    "description": "Retired professional couple, high pension and investment income",
+    "profile": {
+      "age": 65,
+      "household_size": 2,
+      "state": "CA",
+      "monthly_income": 11000,
+      "employment_status": "retired",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": true,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": "Pension plus investment income. VA healthcare already established."
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible", "min_confidence": 0.85 },
+      "Medicaid": { "status": "Ineligible", "min_confidence": 0.8 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible", "min_confidence": 0.8 }
+    },
+    "tags": ["clear-ineligible", "high-income", "retired", "veteran"]
+  },
+  {
+    "case_id": "clear_ineligible_015",
+    "description": "Upper-middle income single parent with teenager",
+    "profile": {
+      "age": 42,
+      "household_size": 2,
+      "state": "CA",
+      "monthly_income": 8200,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [15],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible", "min_confidence": 0.8 },
+      "Medicaid": { "status": "Ineligible", "min_confidence": 0.7 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible", "min_confidence": 0.75 }
+    },
+    "tags": ["clear-ineligible", "high-income"]
+  },
+  {
+    "case_id": "clear_ineligible_016",
+    "description": "High-income family of 3 with older child, well above all limits",
+    "profile": {
+      "age": 36,
+      "household_size": 3,
+      "state": "CA",
+      "monthly_income": 12000,
+      "employment_status": "full_time",
+      "citizenship_status": "permanent_resident",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [10],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible", "min_confidence": 0.85 },
+      "Medicaid": { "status": "Ineligible", "min_confidence": 0.8 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible", "min_confidence": 0.85 }
+    },
+    "tags": ["clear-ineligible", "high-income", "permanent-resident"]
+  },
+  {
+    "case_id": "borderline_018",
+    "description": "Single adult income just below SNAP 200% FPL threshold (~$2510)",
+    "profile": {
+      "age": 50,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 2400,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.6 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["borderline", "snap", "near-threshold"]
+  },
+  {
+    "case_id": "borderline_019",
+    "description": "Single adult income just above SNAP threshold but below Medicaid",
+    "profile": {
+      "age": 44,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 2600,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.6 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["borderline", "snap", "medicaid", "near-threshold"]
+  },
+  {
+    "case_id": "borderline_020",
+    "description": "Household of 3, income near WIC 185% FPL threshold (~$3982)",
+    "profile": {
+      "age": 27,
+      "household_size": 3,
+      "state": "CA",
+      "monthly_income": 3900,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": true,
+      "breastfeeding": false,
+      "children_ages": [6],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.6 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.6 },
+      "WIC": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["borderline", "wic", "pregnant", "near-threshold"]
+  },
+  {
+    "case_id": "borderline_021",
+    "description": "Single adult income right at Medicaid threshold (~$3338)",
+    "profile": {
+      "age": 55,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 3300,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Likely Ineligible", "min_confidence": 0.6 },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.5 }
+    },
+    "tags": ["borderline", "medicaid", "near-threshold"]
+  },
+  {
+    "case_id": "borderline_022",
+    "description": "Household of 3, income just above SNAP threshold (~$4310)",
+    "profile": {
+      "age": 39,
+      "household_size": 3,
+      "state": "CA",
+      "monthly_income": 4400,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [7],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.6 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["borderline", "snap", "near-threshold"]
+  },
+  {
+    "case_id": "borderline_023",
+    "description": "Household of 4, income near LIHEAP 60% SMI threshold",
+    "profile": {
+      "age": 41,
+      "household_size": 4,
+      "state": "CA",
+      "monthly_income": 5100,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [9, 14],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.4 }
+    },
+    "tags": ["borderline", "liheap", "near-threshold"]
+  },
+  {
+    "case_id": "borderline_024",
+    "description": "Single adult income just below LIHEAP threshold (~$3112)",
+    "profile": {
+      "age": 60,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 3050,
+      "employment_status": "part_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": true,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": "Part-time work supplementing small pension."
+    },
+    "expected": {
+      "SNAP": { "status": "Likely Ineligible", "min_confidence": 0.5 },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.5 }
+    },
+    "tags": ["borderline", "liheap", "veteran", "near-threshold"]
+  },
+  {
+    "case_id": "borderline_025",
+    "description": "Household of 3, income between SNAP and WIC thresholds",
+    "profile": {
+      "age": 26,
+      "household_size": 3,
+      "state": "CA",
+      "monthly_income": 4100,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": true,
+      "children_ages": [1, 8],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.6 },
+      "WIC": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["borderline", "wic", "breastfeeding", "near-threshold"]
+  },
+  {
+    "case_id": "borderline_026",
+    "description": "Single adult income just above all thresholds for household of 1",
+    "profile": {
+      "age": 37,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 3400,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Likely Ineligible", "min_confidence": 0.6 },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.4 }
+    },
+    "tags": ["borderline", "near-threshold", "above-most-thresholds"]
+  },
+  {
+    "case_id": "missing_data_028",
+    "description": "Income not provided, single adult, minimal info",
+    "profile": {
+      "age": 48,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": null,
+      "employment_status": "unemployed",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.3 },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.3 },
+      "WIC": { "status": "Unknown" },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.3 }
+    },
+    "tags": ["missing-data", "no-income-reported"]
+  },
+  {
+    "case_id": "missing_data_029",
+    "description": "Household size missing, some income reported",
+    "profile": {
+      "age": 30,
+      "household_size": null,
+      "state": "CA",
+      "monthly_income": 2000,
+      "employment_status": "part_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": "Client mentioned living with family but did not specify household members."
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "WIC": { "status": "Unknown" },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.4 }
+    },
+    "tags": ["missing-data", "no-household-size"]
+  },
+  {
+    "case_id": "missing_data_030",
+    "description": "Citizenship status unknown, low income family",
+    "profile": {
+      "age": 35,
+      "household_size": 4,
+      "state": "CA",
+      "monthly_income": 2200,
+      "employment_status": "part_time",
+      "citizenship_status": null,
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [2, 5],
+      "case_notes": "Client did not disclose citizenship status."
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.6 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.6 },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.4 }
+    },
+    "tags": ["missing-data", "citizenship-unknown", "children"]
+  },
+  {
+    "case_id": "missing_data_031",
+    "description": "Almost no info provided, only state and age",
+    "profile": {
+      "age": 25,
+      "household_size": null,
+      "state": "CA",
+      "monthly_income": null,
+      "employment_status": null,
+      "citizenship_status": null,
+      "disabilities": null,
+      "veteran_status": null,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Unknown" },
+      "Medicaid": { "status": "Unknown" },
+      "WIC": { "status": "Unknown" },
+      "LIHEAP": { "status": "Unknown" }
+    },
+    "tags": ["missing-data", "minimal-info"]
+  },
+  {
+    "case_id": "missing_data_032",
+    "description": "Income missing but case notes suggest financial hardship",
+    "profile": {
+      "age": 52,
+      "household_size": 2,
+      "state": "CA",
+      "monthly_income": null,
+      "employment_status": "unemployed",
+      "citizenship_status": "us_citizen",
+      "disabilities": ["chronic_pain"],
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": "Client recently lost housing. Reports difficulty affording food and medication. Unable to work due to chronic pain condition."
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.4 }
+    },
+    "tags": ["missing-data", "case-notes-hint", "disabled", "homeless"]
+  },
+  {
+    "case_id": "missing_data_033",
+    "description": "Woman of childbearing age, pregnancy/breastfeeding not disclosed",
+    "profile": {
+      "age": 22,
+      "household_size": 2,
+      "state": "CA",
+      "monthly_income": 1400,
+      "employment_status": "part_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": [3],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.7 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.7 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.6 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["missing-data", "wic-partial-info", "children"]
+  },
+  {
+    "case_id": "missing_data_034",
+    "description": "Employment and income fields empty, case notes hint at gig work",
+    "profile": {
+      "age": 29,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": null,
+      "employment_status": null,
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": "Client reports doing occasional gig work. Income varies significantly month to month. Estimates earning around $1000-$2000 per month."
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "WIC": { "status": "Unknown" },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.4 }
+    },
+    "tags": ["missing-data", "case-notes-hint", "gig-worker"]
+  },
+  {
+    "case_id": "mixed_035",
+    "description": "Moderate income single male - eligible for some, not WIC",
+    "profile": {
+      "age": 46,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 2100,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.6 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.6 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["mixed", "no-wic"]
+  },
+  {
+    "case_id": "mixed_036",
+    "description": "Family of 3, moderate income, above WIC but below SNAP BBCE",
+    "profile": {
+      "age": 33,
+      "household_size": 3,
+      "state": "CA",
+      "monthly_income": 4100,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [3, 7],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.6 },
+      "WIC": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["mixed", "borderline-wic"]
+  },
+  {
+    "case_id": "mixed_037",
+    "description": "Single adult income above SNAP but below Medicaid and LIHEAP",
+    "profile": {
+      "age": 58,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 2700,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.6 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["mixed", "above-snap", "below-medicaid"]
+  },
+  {
+    "case_id": "mixed_038",
+    "description": "Household of 4, mid-range income, eligible LIHEAP only",
+    "profile": {
+      "age": 43,
+      "household_size": 4,
+      "state": "CA",
+      "monthly_income": 5500,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [10, 13],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.4 }
+    },
+    "tags": ["mixed", "moderate-income"]
+  },
+  {
+    "case_id": "mixed_039",
+    "description": "Low income but only children under 5 qualify for WIC (income eligible), adult male no WIC",
+    "profile": {
+      "age": 40,
+      "household_size": 3,
+      "state": "CA",
+      "monthly_income": 2500,
+      "employment_status": "part_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": true,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": [4, 8],
+      "case_notes": "Single father. Veteran."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.7 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.7 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.6 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["mixed", "veteran", "children", "wic-child-only"]
+  },
+  {
+    "case_id": "mixed_040",
+    "description": "Above SNAP threshold, near Medicaid threshold, household of 1",
+    "profile": {
+      "age": 62,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 3200,
+      "employment_status": "part_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": ["hearing"],
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": "Hearing disability. Struggling to find full-time work."
+    },
+    "expected": {
+      "SNAP": { "status": "Likely Ineligible", "min_confidence": 0.5 },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Possibly Eligible", "min_confidence": 0.5 }
+    },
+    "tags": ["mixed", "disabled", "borderline-medicaid"]
+  },
+  {
+    "case_id": "non_ca_042",
+    "description": "Texas resident, low income, would be eligible in CA",
+    "profile": {
+      "age": 30,
+      "household_size": 3,
+      "state": "TX",
+      "monthly_income": 1500,
+      "employment_status": "part_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [2, 4],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible" },
+      "Medicaid": { "status": "Ineligible" },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible" }
+    },
+    "tags": ["non-ca", "state-override", "texas"]
+  },
+  {
+    "case_id": "non_ca_043",
+    "description": "New York resident, very low income single adult",
+    "profile": {
+      "age": 55,
+      "household_size": 1,
+      "state": "NY",
+      "monthly_income": 800,
+      "employment_status": "unemployed",
+      "citizenship_status": "us_citizen",
+      "disabilities": ["mobility"],
+      "veteran_status": true,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible" },
+      "Medicaid": { "status": "Ineligible" },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible" }
+    },
+    "tags": ["non-ca", "state-override", "new-york"]
+  },
+  {
+    "case_id": "non_ca_044",
+    "description": "Florida resident, pregnant, low income",
+    "profile": {
+      "age": 23,
+      "household_size": 1,
+      "state": "FL",
+      "monthly_income": 1000,
+      "employment_status": "part_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": true,
+      "breastfeeding": false,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible" },
+      "Medicaid": { "status": "Ineligible" },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible" }
+    },
+    "tags": ["non-ca", "state-override", "florida", "pregnant"]
+  },
+  {
+    "case_id": "non_ca_045",
+    "description": "Washington state resident, family of 4, moderate income",
+    "profile": {
+      "age": 38,
+      "household_size": 4,
+      "state": "WA",
+      "monthly_income": 3000,
+      "employment_status": "full_time",
+      "citizenship_status": "permanent_resident",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [1, 5],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible" },
+      "Medicaid": { "status": "Ineligible" },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Ineligible" }
+    },
+    "tags": ["non-ca", "state-override", "washington"]
+  },
+  {
+    "case_id": "citizenship_046",
+    "description": "Undocumented adult, low income, CA - blocked from SNAP/LIHEAP, Medicaid expanded in CA, WIC no block",
+    "profile": {
+      "age": 32,
+      "household_size": 3,
+      "state": "CA",
+      "monthly_income": 1800,
+      "employment_status": "part_time",
+      "citizenship_status": "undocumented",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": true,
+      "children_ages": [1, 4],
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible" },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.7 },
+      "LIHEAP": { "status": "Ineligible" }
+    },
+    "tags": ["citizenship", "undocumented", "wic-eligible", "snap-ineligible"]
+  },
+  {
+    "case_id": "citizenship_047",
+    "description": "Undocumented single adult, low income, no children - SNAP/LIHEAP blocked",
+    "profile": {
+      "age": 45,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 1100,
+      "employment_status": "part_time",
+      "citizenship_status": "undocumented",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": ""
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible" },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "WIC": { "status": "Unknown" },
+      "LIHEAP": { "status": "Ineligible" }
+    },
+    "tags": ["citizenship", "undocumented", "single-adult"]
+  },
+  {
+    "case_id": "citizenship_048",
+    "description": "Qualified alien (asylee), family of 4, low income - eligible for all programs",
+    "profile": {
+      "age": 34,
+      "household_size": 4,
+      "state": "CA",
+      "monthly_income": 2200,
+      "employment_status": "part_time",
+      "citizenship_status": "qualified_alien",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [2, 4],
+      "case_notes": "Granted asylum 18 months ago. Working part-time while attending ESL classes."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.7 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.75 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.7 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.65 }
+    },
+    "tags": ["citizenship", "qualified-alien", "asylee", "children"]
+  },
+  {
+    "case_id": "citizenship_049",
+    "description": "Undocumented pregnant woman, very low income - WIC and CA Medicaid possible",
+    "profile": {
+      "age": 26,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 900,
+      "employment_status": "unemployed",
+      "citizenship_status": "undocumented",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": true,
+      "breastfeeding": false,
+      "children_ages": null,
+      "case_notes": "Pregnant, first trimester. No current employment."
+    },
+    "expected": {
+      "SNAP": { "status": "Ineligible" },
+      "Medicaid": { "status": "Possibly Eligible", "min_confidence": 0.5 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.7 },
+      "LIHEAP": { "status": "Ineligible" }
+    },
+    "tags": ["citizenship", "undocumented", "pregnant", "wic"]
+  },
+  {
+    "case_id": "citizenship_050",
+    "description": "Permanent resident elderly individual, low income, long-term US resident",
+    "profile": {
+      "age": 70,
+      "household_size": 1,
+      "state": "CA",
+      "monthly_income": 1050,
+      "employment_status": "retired",
+      "citizenship_status": "permanent_resident",
+      "disabilities": ["mobility"],
+      "veteran_status": false,
+      "pregnant": null,
+      "breastfeeding": null,
+      "children_ages": null,
+      "case_notes": "Green card holder for 20+ years. Social security income only."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.75 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.8 },
+      "WIC": { "status": "Ineligible" },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.7 }
+    },
+    "tags": ["citizenship", "permanent-resident", "elderly", "disabled"]
+  },
+  {
+    "case_id": "wic_specific_051",
+    "description": "Pregnant woman, first child, income just under WIC threshold",
+    "profile": {
+      "age": 20,
+      "household_size": 2,
+      "state": "CA",
+      "monthly_income": 2800,
+      "employment_status": "full_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": true,
+      "breastfeeding": false,
+      "children_ages": null,
+      "case_notes": "First pregnancy, due in 4 months. Partner not in household."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.6 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.65 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.7 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["wic-specific", "pregnant", "near-wic-threshold"]
+  },
+  {
+    "case_id": "wic_specific_052",
+    "description": "Breastfeeding mother with infant and toddler, low income",
+    "profile": {
+      "age": 29,
+      "household_size": 4,
+      "state": "CA",
+      "monthly_income": 2400,
+      "employment_status": "unemployed",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": true,
+      "children_ages": [0, 3],
+      "case_notes": "Breastfeeding 4-month-old. Spouse works but income still low."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.8 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.8 },
+      "WIC": { "status": "Eligible", "min_confidence": 0.8 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.7 }
+    },
+    "tags": ["wic-specific", "breastfeeding", "infant", "children"]
+  },
+  {
+    "case_id": "wic_specific_053",
+    "description": "Non-pregnant woman with child age 5 (aging out of WIC), low income",
+    "profile": {
+      "age": 31,
+      "household_size": 2,
+      "state": "CA",
+      "monthly_income": 1600,
+      "employment_status": "part_time",
+      "citizenship_status": "us_citizen",
+      "disabilities": null,
+      "veteran_status": false,
+      "pregnant": false,
+      "breastfeeding": false,
+      "children_ages": [5],
+      "case_notes": "Child turns 5 next month."
+    },
+    "expected": {
+      "SNAP": { "status": "Eligible", "min_confidence": 0.75 },
+      "Medicaid": { "status": "Eligible", "min_confidence": 0.75 },
+      "WIC": { "status": "Possibly Eligible", "min_confidence": 0.4 },
+      "LIHEAP": { "status": "Eligible", "min_confidence": 0.6 }
+    },
+    "tags": ["wic-specific", "child-aging-out", "edge-case"]
+  }
+]
