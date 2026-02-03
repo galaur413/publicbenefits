@@ -40,6 +40,12 @@ async def index(request: Request):
     return templates.TemplateResponse("form.html", {"request": request})
 
 
+@app.get("/architecture", response_class=HTMLResponse)
+async def architecture(request: Request):
+    """Render the system architecture diagram page."""
+    return templates.TemplateResponse("architecture.html", {"request": request})
+
+
 @app.post("/assess", response_class=HTMLResponse)
 async def assess_form(
     request: Request,

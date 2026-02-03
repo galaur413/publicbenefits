@@ -18,6 +18,9 @@ header {
 }
 header h1 a { color: #1a1a2e; text-decoration: none; }
 header .subtitle { color: #666; font-size: 0.95rem; margin-top: 4px; }
+.header-nav { display: flex; justify-content: center; align-items: baseline; gap: 16px; }
+.nav-link { color: #2563eb; font-size: 0.9rem; text-decoration: none; font-weight: 500; }
+.nav-link:hover { text-decoration: underline; }
 
 main { min-height: 60vh; }
 

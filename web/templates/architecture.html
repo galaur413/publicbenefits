@@ -1,0 +1,674 @@
+{% extends "base.html" %}
+{% block title %}How It Works{% endblock %}
+
+{% block content %}
+<style>
+/* Architecture page styles */
+.arch-page { max-width: 760px; margin: 0 auto; }
+
+.arch-intro { text-align: center; margin-bottom: 32px; }
+.arch-intro h2 { font-size: 1.6rem; margin-bottom: 8px; }
+.arch-intro p { color: #555; font-size: 0.95rem; max-width: 600px; margin: 0 auto; }
+
+/* Safety banner */
+.safety-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 36px;
+}
+.safety-banner svg { flex-shrink: 0; }
+.safety-banner strong { display: block; color: #dc2626; font-size: 0.95rem; }
+.safety-banner p { color: #555; font-size: 0.88rem; margin-top: 2px; }
+
+/* Pipeline container */
+.pipeline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Stage cards */
+.pipeline-stage {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    padding: 20px 24px;
+    width: 100%;
+    max-width: 620px;
+    border-left: 4px solid #ccc;
+    cursor: default;
+    transition: box-shadow 0.25s, transform 0.25s;
+    position: relative;
+}
+.pipeline-stage:hover, .pipeline-stage:focus-within {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.14);
+    transform: translateY(-2px);
+}
+.pipeline-stage:focus { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+.stage-header { display: flex; align-items: center; gap: 12px; }
+.stage-number {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem;
+    color: #fff;
+    flex-shrink: 0;
+}
+.stage-title { font-weight: 600; font-size: 1.05rem; }
+.stage-subtitle { color: #666; font-size: 0.85rem; margin-top: 2px; }
+
+/* Expandable details */
+.stage-details {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.3s ease;
+    margin-top: 0;
+}
+.pipeline-stage:hover .stage-details,
+.pipeline-stage:focus-within .stage-details {
+    max-height: 400px;
+    opacity: 1;
+    margin-top: 16px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+}
+.detail-col h5 {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #999;
+    margin-bottom: 6px;
+}
+.detail-col p, .detail-col ul {
+    font-size: 0.82rem;
+    color: #444;
+}
+.detail-col ul {
+    list-style: none;
+    padding: 0;
+}
+.detail-col li {
+    padding: 2px 0;
+    font-size: 0.82rem;
+}
+.detail-col li::before {
+    content: "\2022";
+    color: #999;
+    margin-right: 6px;
+}
+
+.detail-tag {
+    display: inline-block;
+    background: #f0f2f5;
+    color: #555;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin: 2px 2px 2px 0;
+    font-family: "SF Mono", SFMono-Regular, Consolas, monospace;
+}
+
+/* Stage colors */
+.stage-input { border-left-color: #2563eb; }
+.stage-input .stage-number { background: #2563eb; }
+
+.stage-rules { border-left-color: #dc2626; }
+.stage-rules .stage-number { background: #dc2626; }
+
+.stage-retrieval { border-left-color: #6b7280; }
+.stage-retrieval .stage-number { background: #6b7280; }
+
+.stage-llm { border-left-color: #eab308; }
+.stage-llm .stage-number { background: #eab308; color: #1a1a2e; }
+
+.stage-validation { border-left-color: #f97316; }
+.stage-validation .stage-number { background: #f97316; }
+
+.stage-output { border-left-color: #16a34a; }
+.stage-output .stage-number { background: #16a34a; }
+
+/* Arrows */
+.pipeline-arrow {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+}
+@keyframes flow {
+    from { stroke-dashoffset: 16; }
+    to   { stroke-dashoffset: 0; }
+}
+.pipeline-arrow .flow-line {
+    stroke: #2563eb;
+    stroke-width: 2;
+    stroke-dasharray: 8 8;
+    animation: flow 0.8s linear infinite;
+    fill: none;
+}
+.pipeline-arrow .arrowhead {
+    fill: #2563eb;
+}
+
+/* Safety fence */
+.safety-fence {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #dc2626;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 6px;
+    width: 100%;
+    max-width: 620px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    margin: 4px 0;
+}
+.safety-fence svg { flex-shrink: 0; }
+
+/* Programs row */
+.programs-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 30px 0 10px;
+}
+.program-badge {
+    background: #16a34a;
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.programs-note {
+    text-align: center;
+    color: #888;
+    font-size: 0.82rem;
+    margin-bottom: 36px;
+}
+
+/* Data flow section */
+.data-flow-section { margin-top: 40px; }
+.data-flow-section h3 {
+    text-align: center;
+    font-size: 1.15rem;
+    margin-bottom: 20px;
+}
+
+.data-flow-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 0;
+    align-items: stretch;
+}
+
+.data-card {
+    background: #1a1a2e;
+    color: #a5f3fc;
+    border-radius: 6px;
+    padding: 16px;
+    font-family: "SF Mono", SFMono-Regular, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.8;
+}
+.data-card h4 {
+    color: #fff;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.data-card .field { color: #67e8f9; }
+.data-card .type { color: #a78bfa; }
+
+.flow-arrow-h {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    color: #999;
+    font-size: 1.3rem;
+}
+
+/* Legend */
+.arch-legend {
+    margin-top: 36px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.arch-legend h4 { font-size: 0.9rem; margin-bottom: 12px; color: #444; }
+.legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: #555;
+}
+.legend-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .pipeline-stage { padding: 16px; }
+    .pipeline-stage .stage-details {
+        max-height: none;
+        opacity: 1;
+        margin-top: 14px;
+    }
+    .detail-grid { grid-template-columns: 1fr; }
+    .data-flow-grid { grid-template-columns: 1fr; }
+    .flow-arrow-h { transform: rotate(90deg); padding: 8px 0; }
+    .safety-fence { font-size: 0.75rem; padding: 8px 14px; }
+}
+</style>
+
+<div class="arch-page">
+
+    <div class="arch-intro">
+        <h2>How PBERE Works</h2>
+        <p>A six-stage pipeline that combines deterministic safety rules with AI-powered analysis to assess eligibility for public benefit programs.</p>
+    </div>
+
+    <!-- Safety invariant banner -->
+    <div class="safety-banner">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <div>
+            <strong>Core Safety Invariant</strong>
+            <p>Deterministic rules have absolute authority over LLM output. The AI can provide reasoning and context, but it can never override a rule-based disqualification or claim eligibility when required data is missing.</p>
+        </div>
+    </div>
+
+    <!-- Programs assessed -->
+    <div class="programs-row">
+        <span class="program-badge">SNAP</span>
+        <span class="program-badge">Medicaid</span>
+        <span class="program-badge">WIC</span>
+        <span class="program-badge">LIHEAP</span>
+    </div>
+    <p class="programs-note">The pipeline runs independently for each of these four programs per applicant.</p>
+
+    <!-- Pipeline diagram -->
+    <div class="pipeline">
+
+        <!-- Stage 1: Input -->
+        <div class="pipeline-stage stage-input" tabindex="0" role="region" aria-label="Stage 1: Applicant Input">
+            <div class="stage-header">
+                <div class="stage-number">1</div>
+                <div>
+                    <div class="stage-title">Applicant Input</div>
+                    <div class="stage-subtitle">Structured applicant data from web form or JSON API</div>
+                </div>
+            </div>
+            <div class="stage-details">
+                <div class="detail-grid">
+                    <div class="detail-col">
+                        <h5>Input</h5>
+                        <p>Web form POST or JSON API request</p>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Processing</h5>
+                        <p>Pydantic validation, type coercion, field normalization</p>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Output</h5>
+                        <p><span class="detail-tag">ApplicantProfile</span></p>
+                    </div>
+                </div>
+                <div style="margin-top: 12px;">
+                    <span class="detail-tag">age</span>
+                    <span class="detail-tag">household_size</span>
+                    <span class="detail-tag">state</span>
+                    <span class="detail-tag">monthly_income</span>
+                    <span class="detail-tag">employment_status</span>
+                    <span class="detail-tag">citizenship_status</span>
+                    <span class="detail-tag">disabilities</span>
+                    <span class="detail-tag">pregnant</span>
+                    <span class="detail-tag">breastfeeding</span>
+                    <span class="detail-tag">children_ages</span>
+                    <span class="detail-tag">case_notes</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Arrow -->
+        <div class="pipeline-arrow">
+            <svg width="40" height="36" viewBox="0 0 40 36" aria-hidden="true">
+                <line x1="20" y1="0" x2="20" y2="26" class="flow-line"/>
+                <polygon points="13,24 20,34 27,24" class="arrowhead"/>
+            </svg>
+        </div>
+
+        <!-- Stage 2: Rules Engine -->
+        <div class="pipeline-stage stage-rules" tabindex="0" role="region" aria-label="Stage 2: Deterministic Rules Engine">
+            <div class="stage-header">
+                <div class="stage-number">2</div>
+                <div>
+                    <div class="stage-title">Deterministic Rules Engine</div>
+                    <div class="stage-subtitle">Hard safety rules that run before the LLM &mdash; their verdicts are final</div>
+                </div>
+            </div>
+            <div class="stage-details">
+                <div class="detail-grid">
+                    <div class="detail-col">
+                        <h5>Input</h5>
+                        <p><span class="detail-tag">ApplicantProfile</span> + program name</p>
+                    </div>
+                    <div class="detail-col">
+                        <h5>5 Rules Evaluated</h5>
+                        <ul>
+                            <li>Required fields check</li>
+                            <li>State residency (CA only in v1)</li>
+                            <li>Citizenship status</li>
+                            <li>Income ceiling (FPL-based)</li>
+                            <li>WIC categorical eligibility</li>
+                        </ul>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Output</h5>
+                        <p><span class="detail-tag">List[RuleResult]</span></p>
+                        <p style="margin-top:6px;font-size:0.78rem;color:#dc2626;">Override priority: Ineligible &gt; Unknown &gt; None</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Arrow -->
+        <div class="pipeline-arrow">
+            <svg width="40" height="36" viewBox="0 0 40 36" aria-hidden="true">
+                <line x1="20" y1="0" x2="20" y2="26" class="flow-line"/>
+                <polygon points="13,24 20,34 27,24" class="arrowhead"/>
+            </svg>
+        </div>
+
+        <!-- Stage 3: RAG Retrieval -->
+        <div class="pipeline-stage stage-retrieval" tabindex="0" role="region" aria-label="Stage 3: RAG Retrieval">
+            <div class="stage-header">
+                <div class="stage-number">3</div>
+                <div>
+                    <div class="stage-title">RAG Retrieval</div>
+                    <div class="stage-subtitle">Fetches top-8 relevant policy document chunks per program from ChromaDB</div>
+                </div>
+            </div>
+            <div class="stage-details">
+                <div class="detail-grid">
+                    <div class="detail-col">
+                        <h5>Input</h5>
+                        <p><span class="detail-tag">ApplicantProfile</span></p>
+                        <p style="margin-top:4px;font-size:0.78rem;color:#666;">Query built from profile fields</p>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Processing</h5>
+                        <ul>
+                            <li>Query builder constructs natural-language query</li>
+                            <li>ChromaDB cosine similarity search</li>
+                            <li>Metadata filter: program + state (CA or Federal)</li>
+                        </ul>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Output</h5>
+                        <p><span class="detail-tag">List[RetrievedChunk]</span></p>
+                        <p style="margin-top:4px;font-size:0.78rem;color:#666;">Up to 8 chunks with text, metadata, distance score</p>
+                    </div>
+                </div>
+                <div style="margin-top:10px;font-size:0.78rem;color:#666;">
+                    Knowledge base: 19 policy documents &rarr; 210 chunks covering income limits, work requirements, categorical eligibility, immigration rules, and more.
+                </div>
+            </div>
+        </div>
+
+        <!-- Arrow -->
+        <div class="pipeline-arrow">
+            <svg width="40" height="36" viewBox="0 0 40 36" aria-hidden="true">
+                <line x1="20" y1="0" x2="20" y2="26" class="flow-line"/>
+                <polygon points="13,24 20,34 27,24" class="arrowhead"/>
+            </svg>
+        </div>
+
+        <!-- Stage 4: LLM Generation -->
+        <div class="pipeline-stage stage-llm" tabindex="0" role="region" aria-label="Stage 4: LLM Generation">
+            <div class="stage-header">
+                <div class="stage-number">4</div>
+                <div>
+                    <div class="stage-title">Claude LLM Generation</div>
+                    <div class="stage-subtitle">AI generates structured eligibility assessment with cited reasoning</div>
+                </div>
+            </div>
+            <div class="stage-details">
+                <div class="detail-grid">
+                    <div class="detail-col">
+                        <h5>Input</h5>
+                        <ul>
+                            <li>System prompt with 10 critical rules</li>
+                            <li>Profile + case notes</li>
+                            <li>Retrieved policy chunks</li>
+                            <li>Rule engine results</li>
+                        </ul>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Processing</h5>
+                        <ul>
+                            <li>Claude API call with JSON schema</li>
+                            <li>Structured output parsing</li>
+                            <li>First-pass rule override enforcement</li>
+                        </ul>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Output</h5>
+                        <p><span class="detail-tag">ProgramRecommendation</span></p>
+                        <p style="margin-top:4px;font-size:0.78rem;">Status, confidence, reasoning with citations, missing info, disqualifying factors</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Safety fence -->
+        <div class="pipeline-arrow">
+            <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden="true">
+                <line x1="20" y1="0" x2="20" y2="20" class="flow-line"/>
+            </svg>
+        </div>
+        <div class="safety-fence">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0110 0v4"/>
+            </svg>
+            SAFETY BOUNDARY &mdash; Rules override LLM here
+        </div>
+        <div class="pipeline-arrow">
+            <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden="true">
+                <line x1="20" y1="0" x2="20" y2="20" class="flow-line"/>
+            </svg>
+        </div>
+
+        <!-- Stage 5: Validation -->
+        <div class="pipeline-stage stage-validation" tabindex="0" role="region" aria-label="Stage 5: Validation Layer">
+            <div class="stage-header">
+                <div class="stage-number">5</div>
+                <div>
+                    <div class="stage-title">Validation Layer</div>
+                    <div class="stage-subtitle">Citation coverage check + safety override enforcement</div>
+                </div>
+            </div>
+            <div class="stage-details">
+                <div class="detail-grid">
+                    <div class="detail-col">
+                        <h5>Input</h5>
+                        <p><span class="detail-tag">ProgramRecommendation</span> + <span class="detail-tag">RuleResult[]</span> + retrieved chunk IDs</p>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Two Checks</h5>
+                        <ul>
+                            <li><strong>Citation coverage</strong> &mdash; every reasoning claim must cite a retrieved chunk</li>
+                            <li><strong>Safety check</strong> &mdash; LLM cannot override rule verdicts; confidence caps enforced</li>
+                        </ul>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Output</h5>
+                        <p><span class="detail-tag">ValidationResult</span></p>
+                        <p style="margin-top:4px;font-size:0.78rem;">Corrected recommendation + coverage score + violation list</p>
+                    </div>
+                </div>
+                <div style="margin-top:10px;font-size:0.78rem;color:#f97316;font-weight:600;">
+                    If violations found, the recommendation is force-corrected to match rule verdicts.
+                </div>
+            </div>
+        </div>
+
+        <!-- Arrow -->
+        <div class="pipeline-arrow">
+            <svg width="40" height="36" viewBox="0 0 40 36" aria-hidden="true">
+                <line x1="20" y1="0" x2="20" y2="26" class="flow-line"/>
+                <polygon points="13,24 20,34 27,24" class="arrowhead"/>
+            </svg>
+        </div>
+
+        <!-- Stage 6: Output -->
+        <div class="pipeline-stage stage-output" tabindex="0" role="region" aria-label="Stage 6: Assessment Output">
+            <div class="stage-header">
+                <div class="stage-number">6</div>
+                <div>
+                    <div class="stage-title">Assessment Output</div>
+                    <div class="stage-subtitle">Final result with per-program recommendations and telemetry</div>
+                </div>
+            </div>
+            <div class="stage-details">
+                <div class="detail-grid">
+                    <div class="detail-col">
+                        <h5>Contains</h5>
+                        <ul>
+                            <li>4 program recommendations</li>
+                            <li>Eligibility status + confidence</li>
+                            <li>Cited reasoning claims</li>
+                            <li>Missing info + disqualifiers</li>
+                        </ul>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Telemetry</h5>
+                        <ul>
+                            <li>Token usage (in/out)</li>
+                            <li>Retrieval + generation timing</li>
+                            <li>Citation coverage score</li>
+                            <li>Rule override flags</li>
+                        </ul>
+                    </div>
+                    <div class="detail-col">
+                        <h5>Delivery</h5>
+                        <p>Rendered as color-coded HTML cards (web) or structured JSON (API)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /pipeline -->
+
+    <!-- Data flow section -->
+    <div class="data-flow-section">
+        <h3>Data Models</h3>
+        <div class="data-flow-grid">
+            <div class="data-card">
+                <h4>ApplicantProfile</h4>
+                <span class="field">age</span>: <span class="type">int?</span><br>
+                <span class="field">household_size</span>: <span class="type">int?</span><br>
+                <span class="field">state</span>: <span class="type">str?</span><br>
+                <span class="field">monthly_income</span>: <span class="type">float?</span><br>
+                <span class="field">employment_status</span>: <span class="type">str?</span><br>
+                <span class="field">citizenship_status</span>: <span class="type">str?</span><br>
+                <span class="field">disabilities</span>: <span class="type">list[str]?</span><br>
+                <span class="field">veteran_status</span>: <span class="type">bool</span><br>
+                <span class="field">pregnant</span>: <span class="type">bool?</span><br>
+                <span class="field">children_ages</span>: <span class="type">list[int]?</span><br>
+                <span class="field">case_notes</span>: <span class="type">str</span>
+            </div>
+            <div class="flow-arrow-h">&rarr;</div>
+            <div class="data-card">
+                <h4>Intermediate</h4>
+                <span class="field">RuleResult[]</span><br>
+                <span style="color:#67e8f9;font-size:0.72rem;">&nbsp; program, rule_name, triggered,<br>&nbsp; override_status, reason</span><br><br>
+                <span class="field">RetrievedChunk[]</span><br>
+                <span style="color:#67e8f9;font-size:0.72rem;">&nbsp; chunk_id, text, metadata,<br>&nbsp; distance</span><br><br>
+                <span class="field">ProgramRecommendation</span><br>
+                <span style="color:#67e8f9;font-size:0.72rem;">&nbsp; status, confidence, reasoning[],<br>&nbsp; missing_info, disqualifiers</span>
+            </div>
+            <div class="flow-arrow-h">&rarr;</div>
+            <div class="data-card">
+                <h4>AssessmentResult</h4>
+                <span class="field">applicant_id</span>: <span class="type">str?</span><br>
+                <span class="field">recommendations</span>: <span class="type">list</span><br>
+                <span style="color:#67e8f9;font-size:0.72rem;">
+                &nbsp; &bull; program: <span class="type">str</span><br>
+                &nbsp; &bull; eligibility_status: <span class="type">enum</span><br>
+                &nbsp; &bull; confidence: <span class="type">float</span><br>
+                &nbsp; &bull; reasoning: <span class="type">list[Claim]</span><br>
+                &nbsp; &bull; missing_information<br>
+                &nbsp; &bull; disqualifying_factors<br>
+                </span>
+                <span class="field">telemetry</span>: <span class="type">object</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="arch-legend">
+        <h4>Legend</h4>
+        <div class="legend-items">
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#2563eb;"></div>
+                Data entry / output
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#dc2626;"></div>
+                Deterministic authority (rules, safety)
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#6b7280;"></div>
+                Infrastructure (retrieval)
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#eab308;"></div>
+                AI / probabilistic (LLM)
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#f97316;"></div>
+                Verification checkpoint
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#16a34a;"></div>
+                Final result
+            </div>
+            <div class="legend-item">
+                <svg width="24" height="12" viewBox="0 0 24 12">
+                    <line x1="0" y1="6" x2="24" y2="6" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 4"/>
+                </svg>
+                Animated data flow
+            </div>
+        </div>
+    </div>
+
+</div><!-- /arch-page -->
+{% endblock %}
