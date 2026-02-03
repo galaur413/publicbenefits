@@ -1,6 +1,8 @@
 """Structured JSON logging for inference telemetry."""
 from __future__ import annotations
 
+import logging
+
 import structlog
 
 from pbere.models.applicant import ApplicantProfile
@@ -64,6 +66,6 @@ def configure_logging(log_level: str = "INFO") -> None:
             else structlog.processors.JSONRenderer(),
         ],
         wrapper_class=structlog.make_filtering_bound_logger(
-            structlog.get_level_from_name(log_level)
+            getattr(logging, log_level.upper(), logging.INFO)
         ),
     )

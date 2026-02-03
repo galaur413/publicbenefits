@@ -1,13 +1,17 @@
 """Prompt templates for Claude-based eligibility assessment."""
 from __future__ import annotations
 
+import json
 from typing import List
 
 from pbere.models.applicant import ApplicantProfile
+from pbere.models.recommendation import ProgramRecommendation
 from pbere.retrieval.retriever import RetrievedChunk
 from pbere.rules.rule_defs import RuleResult
 
-SYSTEM_PROMPT = """You are a public benefits eligibility analyst. Your role is to assess whether an applicant may be eligible for specific government benefit programs based ONLY on the provided policy documents and applicant information.
+_SCHEMA_JSON = json.dumps(ProgramRecommendation.model_json_schema(), indent=2)
+
+SYSTEM_PROMPT = f"""You are a public benefits eligibility analyst. Your role is to assess whether an applicant may be eligible for specific government benefit programs based ONLY on the provided policy documents and applicant information.
 
 CRITICAL RULES:
 1. ONLY use information from the provided policy document excerpts. Do not use any outside knowledge about eligibility rules.
@@ -21,7 +25,11 @@ CRITICAL RULES:
 9. List any information that would be needed for a more complete assessment in missing_information.
 10. List any clear disqualifying factors in disqualifying_factors.
 
-You will respond with a JSON object matching the provided schema exactly."""
+You MUST respond with ONLY a valid JSON object (no markdown, no explanation) matching this exact schema:
+
+{_SCHEMA_JSON}
+
+IMPORTANT: The "reasoning" field must be a JSON array of objects, each with "claim", "source_chunk_id", and "source_reference" string fields. The "eligibility_status" must be one of: "Eligible", "Possibly Eligible", "Likely Ineligible", "Ineligible", "Unknown"."""
 
 
 def build_user_prompt(
