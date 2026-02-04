@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Tuning{% endblock %}
+
+{% block content %}
+<div class="tuning-page">
+    <h2>Tuning Levers</h2>
+    <p class="tuning-subtitle">Configuration reference for all adjustable parameters, rules, and knowledge base files.</p>
+
+    <!-- Retrieval Parameters -->
+    <section class="tuning-section">
+        <h3>Retrieval Parameters</h3>
+        <p class="section-source">config/settings.py</p>
+        <table class="tuning-table">
+            <thead>
+                <tr><th>Parameter</th><th>Current Value</th><th>Description</th><th>Impact</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>top_k</code></td>
+                    <td><strong>{{ settings.top_k }}</strong></td>
+                    <td>Number of retrieved chunks per program</td>
+                    <td>Higher = more context for LLM but more tokens. Lower = faster, cheaper, but may miss relevant policy.</td>
+                </tr>
+                <tr>
+                    <td><code>distance_threshold</code></td>
+                    <td><strong>{{ settings.distance_threshold }}</strong></td>
+                    <td>Maximum cosine distance for retrieved chunks</td>
+                    <td>Lower = stricter matching (fewer but more relevant chunks). Higher = more permissive retrieval.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Safety Thresholds -->
+    <section class="tuning-section">
+        <h3>Safety Thresholds</h3>
+        <p class="section-source">config/settings.py</p>
+        <table class="tuning-table">
+            <thead>
+                <tr><th>Parameter</th><th>Current Value</th><th>Description</th><th>Impact</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>min_citation_coverage</code></td>
+                    <td><strong>{{ settings.min_citation_coverage }}</strong></td>
+                    <td>Minimum fraction of claims that must cite sources</td>
+                    <td>Higher = fewer hallucinations but more abstentions. 0.95 means 95% of claims must cite a retrieved chunk.</td>
+                </tr>
+                <tr>
+                    <td><code>max_hallucination_rate</code></td>
+                    <td><strong>{{ settings.max_hallucination_rate }}</strong></td>
+                    <td>Maximum allowed hallucination rate (not enforced in current code)</td>
+                    <td>Reserved for future use.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- LLM Configuration -->
+    <section class="tuning-section">
+        <h3>LLM Configuration</h3>
+        <p class="section-source">config/settings.py + .env</p>
+        <table class="tuning-table">
+            <thead>
+                <tr><th>Parameter</th><th>Current Value</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>claude_model</code></td>
+                    <td><strong>{{ settings.claude_model }}</strong></td>
+                    <td>Claude model used for generation. Change in .env or settings.</td>
+                </tr>
+                <tr>
+                    <td><code>embedding_model</code></td>
+                    <td><strong>{{ settings.embedding_model }}</strong></td>
+                    <td>SentenceTransformer model for vector embeddings. Changing requires re-ingestion.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Deterministic Rules -->
+    <section class="tuning-section">
+        <h3>Deterministic Rules</h3>
+        <p class="section-source">src/pbere/rules/</p>
+        <table class="tuning-table">
+            <thead>
+                <tr><th>File</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>thresholds.py</code></td>
+                    <td>Hard-coded income ceilings per program using 2024 FPL data. SNAP: 200% FPL, Medicaid: 266% FPL, WIC: 185% FPL, LIHEAP: 60% SMI.</td>
+                </tr>
+                <tr>
+                    <td><code>rule_defs.py</code></td>
+                    <td>Individual rule definitions. Rules evaluate BEFORE the LLM and can override its output.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Rule Definitions</h4>
+        <table class="tuning-table">
+            <thead>
+                <tr><th>Rule</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+                {% for rule in rule_descriptions %}
+                <tr>
+                    <td><code>{{ rule.name }}</code></td>
+                    <td>{{ rule.description }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <!-- System Prompt -->
+    <section class="tuning-section">
+        <h3>System Prompt</h3>
+        <p class="section-source">src/pbere/generation/prompts.py</p>
+        <p>The system prompt instructs Claude on how to assess eligibility. The 10 critical rules are:</p>
+        <ol class="prompt-rules">
+            <li>ONLY use information from provided policy documents</li>
+            <li>Every factual claim MUST cite a source chunk</li>
+            <li>Use "Unknown" if documents lack sufficient information</li>
+            <li>Use "Possibly Eligible" for ambiguous/borderline cases</li>
+            <li>Never say definitively eligible unless ALL criteria clearly met</li>
+            <li>Always include disclaimer about state agency authority</li>
+            <li>Acknowledge and align with deterministic rule overrides</li>
+            <li>Set confidence 0.0-1.0 reflecting certainty</li>
+            <li>List missing information needed for complete assessment</li>
+            <li>List clear disqualifying factors</li>
+        </ol>
+        <details class="prompt-details">
+            <summary>View full system prompt</summary>
+            <pre class="prompt-code">{{ system_prompt }}</pre>
+        </details>
+    </section>
+
+    <!-- Knowledge Base -->
+    <section class="tuning-section">
+        <h3>Knowledge Base</h3>
+        <p class="section-source">data/knowledge_base/</p>
+        <p>{{ kb_by_program.values()|map('length')|sum }} markdown files grouped by program. Each file is chunked and embedded into the vector store for RAG retrieval.</p>
+
+        {% for program, files in kb_by_program.items() %}
+        <div class="kb-program-group">
+            <h4>{{ program }} ({{ files|length }} files)</h4>
+            <table class="tuning-table kb-table">
+                <thead>
+                    <tr><th>File</th><th>Section</th><th>Effective Date</th><th>Tags</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for f in files %}
+                    <tr>
+                        <td><code>{{ f.filename }}</code></td>
+                        <td>{{ f.section_heading }}</td>
+                        <td>{{ f.effective_date }}</td>
+                        <td>
+                            {% for tag in f.tags[:4] %}
+                            <span class="kb-tag">{{ tag }}</span>
+                            {% endfor %}
+                        </td>
+                        <td><a href="/tuning/kb/{{ f.path }}" class="kb-link">View / Edit</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

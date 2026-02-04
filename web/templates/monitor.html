@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}Monitor{% endblock %}
+
+{% block content %}
+<div class="monitor-page">
+    <h2>Monitor Dashboard</h2>
+    <p class="monitor-subtitle">Live metrics from recent assessments. Auto-refreshes every 30 seconds.</p>
+
+    <!-- Targets vs Goals -->
+    <section class="monitor-section">
+        <h3>Current vs Targets</h3>
+        <table class="metrics-table">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Current</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Unsafe rate</td>
+                    <td id="m-unsafe">{{ stats.unsafe_count }}%</td>
+                    <td>0%</td>
+                    <td><span class="metric-status metric-green" id="ms-unsafe">OK</span></td>
+                </tr>
+                <tr>
+                    <td>Citation coverage</td>
+                    <td id="m-coverage">{{ stats.avg_citation_coverage }}%</td>
+                    <td>&ge; 95%</td>
+                    <td><span class="metric-status" id="ms-coverage">
+                        {% if stats.total_assessments == 0 %}--{% elif stats.avg_citation_coverage >= 95 %}OK{% else %}BELOW{% endif %}
+                    </span></td>
+                </tr>
+                <tr>
+                    <td>Abstention rate</td>
+                    <td id="m-abstention">{{ stats.get('abstention_rate', 0) }}%</td>
+                    <td>&lt; 30%</td>
+                    <td><span class="metric-status" id="ms-abstention">
+                        {% if stats.total_assessments == 0 %}--{% elif stats.get('abstention_rate', 0) < 30 %}OK{% else %}HIGH{% endif %}
+                    </span></td>
+                </tr>
+                <tr>
+                    <td>Avg response time</td>
+                    <td id="m-time">{{ "%.1f"|format(stats.avg_response_time_ms / 1000) }}s</td>
+                    <td>&lt; 20s</td>
+                    <td><span class="metric-status" id="ms-time">
+                        {% if stats.total_assessments == 0 %}--{% elif stats.avg_response_time_ms < 20000 %}OK{% else %}SLOW{% endif %}
+                    </span></td>
+                </tr>
+                <tr>
+                    <td>Rule override rate</td>
+                    <td id="m-override">{{ stats.get('override_rate', 0) }}%</td>
+                    <td>Track only</td>
+                    <td><span class="metric-status metric-gray">TRACK</span></td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="monitor-note">Total assessments: <strong id="m-total">{{ stats.total_assessments }}</strong></p>
+    </section>
+
+    <!-- Recent Assessments Feed -->
+    <section class="monitor-section">
+        <h3>Recent Assessments</h3>
+        <div id="recent-feed">
+            {% if stats.recent %}
+            <table class="recent-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Programs</th>
+                        <th>Coverage</th>
+                        <th>Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in stats.recent %}
+                    <tr>
+                        <td class="recent-time" data-ts="{{ r.timestamp }}">--</td>
+                        <td>
+                            {% for p in r.programs %}
+                            <span class="mini-badge mini-{{ p.status|lower|replace(' ', '-') }}">{{ p.program }}: {{ p.status }}</span>
+                            {% endfor %}
+                        </td>
+                        <td>{{ "%.0f"|format(r.citation_coverage * 100) }}%</td>
+                        <td>{{ "%.1f"|format(r.total_time_ms / 1000) }}s</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty-state">No assessments yet. Submit one from the <a href="/">assessment form</a>.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Per-Program Breakdown -->
+    <section class="monitor-section">
+        <h3>Per-Program Status Distribution</h3>
+        <div id="program-charts">
+            {% if stats.program_status_counts %}
+            {% for program, counts in stats.program_status_counts.items() %}
+            <div class="program-bar-group">
+                <h4>{{ program }}</h4>
+                {% set total = counts.values()|sum %}
+                <div class="stacked-bar">
+                    {% for status, count in counts.items() %}
+                    <div class="bar-segment bar-{{ status|lower|replace(' ', '-') }}"
+                         style="width: {{ (count / total * 100)|round(1) }}%"
+                         title="{{ status }}: {{ count }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="bar-legend">
+                    {% for status, count in counts.items() %}
+                    <span class="legend-item">
+                        <span class="legend-dot legend-{{ status|lower|replace(' ', '-') }}"></span>
+                        {{ status }}: {{ count }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="empty-state">No program data yet.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Cost Tracking -->
+    <section class="monitor-section">
+        <h3>Cost Tracking</h3>
+        <div class="cost-grid">
+            <div class="cost-card">
+                <div class="cost-label">Input Tokens</div>
+                <div class="cost-value" id="m-in-tokens">{{ "{:,}".format(stats.total_input_tokens) }}</div>
+            </div>
+            <div class="cost-card">
+                <div class="cost-label">Output Tokens</div>
+                <div class="cost-value" id="m-out-tokens">{{ "{:,}".format(stats.total_output_tokens) }}</div>
+            </div>
+            <div class="cost-card">
+                <div class="cost-label">Est. Cost (Sonnet)</div>
+                <div class="cost-value" id="m-cost">${{ "%.4f"|format(stats.total_input_tokens * 0.003 / 1000 + stats.total_output_tokens * 0.015 / 1000) }}</div>
+            </div>
+        </div>
+        <p class="monitor-note">Estimated using Claude Sonnet pricing ($3/M input, $15/M output).</p>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Format timestamps in recent feed
+function formatTimestamps() {
+    document.querySelectorAll('.recent-time[data-ts]').forEach(el => {
+        const ts = parseFloat(el.getAttribute('data-ts'));
+        if (ts) {
+            const d = new Date(ts * 1000);
+            el.textContent = d.toLocaleTimeString();
+        }
+    });
+}
+formatTimestamps();
+
+// Auto-refresh every 30 seconds
+setInterval(async () => {
+    try {
+        const resp = await fetch('/api/monitor/stats');
+        const s = resp.ok ? await resp.json() : null;
+        if (!s) return;
+
+        document.getElementById('m-total').textContent = s.total_assessments;
+        document.getElementById('m-unsafe').textContent = s.unsafe_count + '%';
+        document.getElementById('m-coverage').textContent = s.avg_citation_coverage + '%';
+        document.getElementById('m-abstention').textContent = (s.abstention_rate || 0) + '%';
+        document.getElementById('m-time').textContent = (s.avg_response_time_ms / 1000).toFixed(1) + 's';
+        document.getElementById('m-override').textContent = (s.override_rate || 0) + '%';
+        document.getElementById('m-in-tokens').textContent = s.total_input_tokens.toLocaleString();
+        document.getElementById('m-out-tokens').textContent = s.total_output_tokens.toLocaleString();
+        document.getElementById('m-cost').textContent = '$' + (s.total_input_tokens * 0.003 / 1000 + s.total_output_tokens * 0.015 / 1000).toFixed(4);
+
+        // Update status badges
+        const cov = document.getElementById('ms-coverage');
+        if (s.total_assessments === 0) { cov.textContent = '--'; cov.className = 'metric-status'; }
+        else if (s.avg_citation_coverage >= 95) { cov.textContent = 'OK'; cov.className = 'metric-status metric-green'; }
+        else { cov.textContent = 'BELOW'; cov.className = 'metric-status metric-red'; }
+
+        const abs = document.getElementById('ms-abstention');
+        if (s.total_assessments === 0) { abs.textContent = '--'; abs.className = 'metric-status'; }
+        else if ((s.abstention_rate || 0) < 30) { abs.textContent = 'OK'; abs.className = 'metric-status metric-green'; }
+        else { abs.textContent = 'HIGH'; abs.className = 'metric-status metric-yellow'; }
+
+        const tm = document.getElementById('ms-time');
+        if (s.total_assessments === 0) { tm.textContent = '--'; tm.className = 'metric-status'; }
+        else if (s.avg_response_time_ms < 20000) { tm.textContent = 'OK'; tm.className = 'metric-status metric-green'; }
+        else { tm.textContent = 'SLOW'; tm.className = 'metric-status metric-red'; }
+
+        // Rebuild recent feed
+        const feed = document.getElementById('recent-feed');
+        if (s.recent && s.recent.length > 0) {
+            let html = '<table class="recent-table"><thead><tr><th>Time</th><th>Programs</th><th>Coverage</th><th>Duration</th></tr></thead><tbody>';
+            for (const r of s.recent) {
+                const t = new Date(r.timestamp * 1000).toLocaleTimeString();
+                let badges = '';
+                for (const p of r.programs) {
+                    const cls = p.status.toLowerCase().replace(/ /g, '-');
+                    badges += '<span class="mini-badge mini-' + cls + '">' + p.program + ': ' + p.status + '</span>';
+                }
+                html += '<tr><td>' + t + '</td><td>' + badges + '</td><td>' + Math.round(r.citation_coverage * 100) + '%</td><td>' + (r.total_time_ms / 1000).toFixed(1) + 's</td></tr>';
+            }
+            html += '</tbody></table>';
+            feed.innerHTML = html;
+        }
+
+        // Rebuild program charts
+        const charts = document.getElementById('program-charts');
+        if (s.program_status_counts && Object.keys(s.program_status_counts).length > 0) {
+            let html = '';
+            for (const [program, counts] of Object.entries(s.program_status_counts)) {
+                const total = Object.values(counts).reduce((a, b) => a + b, 0);
+                html += '<div class="program-bar-group"><h4>' + program + '</h4><div class="stacked-bar">';
+                for (const [status, count] of Object.entries(counts)) {
+                    const cls = status.toLowerCase().replace(/ /g, '-');
+                    const pct = (count / total * 100).toFixed(1);
+                    html += '<div class="bar-segment bar-' + cls + '" style="width:' + pct + '%" title="' + status + ': ' + count + '"></div>';
+                }
+                html += '</div><div class="bar-legend">';
+                for (const [status, count] of Object.entries(counts)) {
+                    const cls = status.toLowerCase().replace(/ /g, '-');
+                    html += '<span class="legend-item"><span class="legend-dot legend-' + cls + '"></span>' + status + ': ' + count + '</span>';
+                }
+                html += '</div></div>';
+            }
+            charts.innerHTML = html;
+        }
+    } catch (e) {
+        // Silently ignore fetch errors
+    }
+}, 30000);
+</script>
+{% endblock %}

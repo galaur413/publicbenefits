@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Edit: {{ filename }}{% endblock %}
+
+{% block content %}
+<div class="kb-editor-page">
+    <a href="/tuning" class="back-link">&larr; Back to Tuning</a>
+
+    <h2>{{ filename }}</h2>
+
+    {% if saved %}
+    <div class="save-banner">
+        Saved. Run <code>make ingest</code> to update the vector store.
+    </div>
+    {% endif %}
+
+    <!-- Frontmatter summary -->
+    {% if frontmatter %}
+    <div class="frontmatter-summary">
+        <h3>Frontmatter</h3>
+        <table class="frontmatter-table">
+            {% for key, value in frontmatter.items() %}
+            <tr>
+                <td><strong>{{ key }}</strong></td>
+                <td>
+                    {% if value is iterable and value is not string %}
+                    {{ value | join(', ') }}
+                    {% else %}
+                    {{ value }}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Editor -->
+    <form method="post" action="/tuning/kb/{{ filepath }}">
+        <div class="editor-area">
+            <label for="content">File Content (Markdown)</label>
+            <textarea id="content" name="content" rows="30">{{ content }}</textarea>
+        </div>
+        <div class="editor-actions">
+            <button type="submit" class="submit-btn">Save</button>
+            <a href="/tuning" class="cancel-link">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
